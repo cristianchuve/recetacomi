@@ -1,29 +1,48 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useReducer } from 'react';
+
+type TimerState = {
+  secondsLeft: number;
+  isRunning: boolean;
+};
+
+type TimerAction = { type: 'toggle' } | { type: 'set'; minutes: number } | { type: 'tick' };
+
+function timerReducer(state: TimerState, action: TimerAction): TimerState {
+  if (action.type === 'set') {
+    return { secondsLeft: action.minutes * 60, isRunning: false };
+  }
+
+  if (action.type === 'toggle') {
+    return state.secondsLeft > 0 ? { ...state, isRunning: !state.isRunning } : state;
+  }
+
+  if (!state.isRunning || state.secondsLeft <= 1) {
+    return { secondsLeft: 0, isRunning: false };
+  }
+
+  return { ...state, secondsLeft: state.secondsLeft - 1 };
+}
 
 export default function CookTimer({ defaultMinutes = 10 }: { defaultMinutes?: number }) {
-  const [secondsLeft, setSecondsLeft] = useState(defaultMinutes * 60);
-  const [isRunning, setIsRunning] = useState(false);
+  const [timer, dispatch] = useReducer(timerReducer, defaultMinutes, (minutes) => ({
+    secondsLeft: minutes * 60,
+    isRunning: false,
+  }));
+  const { secondsLeft, isRunning } = timer;
 
   useEffect(() => {
     if (!isRunning) return;
-    if (secondsLeft <= 0) {
-      setIsRunning(false);
-      return;
-    }
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => prev - 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [isRunning, secondsLeft]);
+    const intervalId = setInterval(() => dispatch({ type: 'tick' }), 1000);
+    return () => clearInterval(intervalId);
+  }, [isRunning]);
 
   const mins = Math.floor(secondsLeft / 60);
   const secs = secondsLeft % 60;
 
   const setPreset = (minutes: number) => {
-    setIsRunning(false);
-    setSecondsLeft(minutes * 60);
+    dispatch({ type: 'set', minutes });
   };
 
   return (
@@ -59,7 +78,7 @@ export default function CookTimer({ defaultMinutes = 10 }: { defaultMinutes?: nu
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => setIsRunning(!isRunning)}
+          onClick={() => dispatch({ type: 'toggle' })}
           className={`py-2 rounded-xl font-semibold text-sm transition cursor-pointer ${
             isRunning
               ? 'bg-amber-500 hover:bg-amber-400 text-stone-950'

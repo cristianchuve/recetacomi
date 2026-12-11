@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import NewRecipeModal from '@/components/NewRecipeModal';
 import type { IngredientItem } from '@/db/schema';
@@ -22,6 +22,25 @@ export interface HomeRecipeItem {
 }
 
 const CATEGORIES = ['Todas', 'Platos Fuertes', 'Postres', 'Desayunos', 'Bebidas'];
+const FAVORITES_STORAGE_KEY = 'sabores_favorites';
+const FAVORITES_CHANGE_EVENT = 'sabores-favorites-change';
+
+function subscribeToFavorites(callback: () => void) {
+  window.addEventListener('storage', callback);
+  window.addEventListener(FAVORITES_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener(FAVORITES_CHANGE_EVENT, callback);
+  };
+}
+
+function getFavoritesSnapshot() {
+  return window.localStorage.getItem(FAVORITES_STORAGE_KEY) ?? '[]';
+}
+
+function getServerFavoritesSnapshot() {
+  return '[]';
+}
 
 const categoryVisuals: Record<string, { gradient: string; emoji: string }> = {
   'Platos Fuertes': {
@@ -51,23 +70,22 @@ export default function HomeClient({
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Todas');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  useEffect(() => {
-    setRecipes(initialDbRecipes);
-  }, [initialDbRecipes]);
-
-  useEffect(() => {
-    const savedFavs = localStorage.getItem('sabores_favorites');
-    if (savedFavs) {
-      try {
-        setFavorites(JSON.parse(savedFavs));
-      } catch {
-        setFavorites([]);
-      }
+  const favoritesSnapshot = useSyncExternalStore(
+    subscribeToFavorites,
+    getFavoritesSnapshot,
+    getServerFavoritesSnapshot
+  );
+  const favorites = useMemo(() => {
+    try {
+      const parsed: unknown = JSON.parse(favoritesSnapshot);
+      return Array.isArray(parsed)
+        ? parsed.filter((favorite): favorite is string => typeof favorite === 'string')
+        : [];
+    } catch {
+      return [];
     }
-  }, []);
+  }, [favoritesSnapshot]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const toggleFavorite = (e: React.MouseEvent, id: number) => {
     e.preventDefault();
@@ -75,8 +93,8 @@ export default function HomeClient({
     const updated = favorites.includes(key)
       ? favorites.filter((fav) => fav !== key)
       : [...favorites, key];
-    setFavorites(updated);
-    localStorage.setItem('sabores_favorites', JSON.stringify(updated));
+    window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event(FAVORITES_CHANGE_EVENT));
   };
 
   const handleRecipeCreated = async () => {

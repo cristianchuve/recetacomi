@@ -33,7 +33,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<RecipeCategory>('Platos Fuertes');
   const [difficulty, setDifficulty] = useState<RecipeDifficulty>('Fácil');
-  const [prepTime, setPrepTime] = useState('15');
+  const prepTimeMinutes = 15;
   const [cookTime, setCookTime] = useState('25');
   const [servings, setServings] = useState('4');
   const [description, setDescription] = useState('');
@@ -87,7 +87,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
       title: title.trim(),
       category,
       difficulty,
-      prepTimeMinutes: Number(prepTime) || 15,
+      prepTimeMinutes,
       cookTimeMinutes: Number(cookTime) || 20,
       servings: Math.max(1, Number(servings) || 2),
       description: description.trim() || 'Receta casera creada desde el recetario interactivo.',
