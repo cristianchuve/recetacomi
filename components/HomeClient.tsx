@@ -131,7 +131,7 @@ export default function HomeClient({
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
               <span className="inline-block bg-white/20 backdrop-blur-sm text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3">
-                Tu Cocina Interactiva
+                Tu Cocina Interactiva con cristian
               </span>
               <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">
                 Sabores en Casa
