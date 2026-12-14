@@ -10,6 +10,9 @@ const pool =
   globalForDb.pool ??
   mysql.createPool({
     uri: process.env.DATABASE_URL!,
+    ssl: {
+      rejectUnauthorized: false,
+    },
   });
 
 if (process.env.NODE_ENV !== 'production') {
