@@ -1,10 +1,12 @@
 import { Suspense } from 'react';
+import { connection } from 'next/server';
 import { desc } from 'drizzle-orm';
 import { db } from '@/db';
 import { recipes } from '@/db/schema';
 import HomeClient from '@/components/HomeClient';
 
 async function RecipesLoader() {
+  await connection();
   const dbRecipes = await db.select().from(recipes).orderBy(desc(recipes.id));
   return <HomeClient initialDbRecipes={dbRecipes} />;
 }
