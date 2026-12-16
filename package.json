@@ -9,7 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.141",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "ai": "^7.1.7",
     "drizzle-orm": "^0.45.4",
     "mysql2": "^3.26.6",
     "next": "16.5.1",

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { eq } from 'drizzle-orm';
+import { eq, or } from 'drizzle-orm';
 import { db } from '@/db';
 import { recipes } from '@/db/schema';
 import RecipeClientView from '@/components/RecipeClientView';
@@ -8,10 +8,15 @@ import RecipeClientView from '@/components/RecipeClientView';
 async function RecipeContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
+  const numericId = Number(slug);
   const [recipe] = await db
     .select()
     .from(recipes)
-    .where(eq(recipes.slug, slug));
+    .where(
+      Number.isInteger(numericId) && numericId > 0
+        ? or(eq(recipes.slug, slug), eq(recipes.id, numericId))
+        : eq(recipes.slug, slug)
+    );
 
   if (!recipe) {
     notFound();

@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import ChefDespensaBox from '@/components/ChefDespensaBox';
 import NewRecipeModal from '@/components/NewRecipeModal';
 import type { IngredientItem } from '@/db/schema';
 
@@ -172,6 +173,8 @@ export default function HomeClient({
           </div>
         </div>
       </header>
+
+      <ChefDespensaBox />
 
       {/* Filtros de categoría y favoritos */}
       <section className="max-w-6xl mx-auto px-6 py-8">
