@@ -46,9 +46,9 @@ export default function CookTimer({ defaultMinutes = 10 }: { defaultMinutes?: nu
   };
 
   return (
-    <div className="bg-stone-900 text-white rounded-2xl p-5 shadow-lg">
+    <div className="rounded-2xl bg-[#183A2F] p-5 text-white shadow-lg">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-orange-400">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#F2A17F]">
           ⏱ Temporizador de Cocina
         </span>
         {secondsLeft === 0 && (
@@ -81,8 +81,8 @@ export default function CookTimer({ defaultMinutes = 10 }: { defaultMinutes?: nu
           onClick={() => dispatch({ type: 'toggle' })}
           className={`py-2 rounded-xl font-semibold text-sm transition cursor-pointer ${
             isRunning
-              ? 'bg-amber-500 hover:bg-amber-400 text-stone-950'
-              : 'bg-orange-600 hover:bg-orange-500 text-white'
+              ? 'bg-[#F7F3EC] hover:bg-white text-[#183A2F]'
+                : 'bg-[#E05A2B] hover:bg-[#C84A21] text-white'
           }`}
         >
           {isRunning ? 'Pausar' : 'Iniciar'}

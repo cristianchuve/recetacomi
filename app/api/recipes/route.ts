@@ -38,12 +38,21 @@ export async function POST(req: Request) {
     const existing = await db.select().from(recipes).where(eq(recipes.slug, baseSlug));
     const finalSlug =
       existing.length > 0 ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
+    const origin = String(body.origin || '').trim();
+    if (origin.length > 100) {
+      return NextResponse.json(
+        { error: 'El origen no puede superar los 100 caracteres.' },
+        { status: 400 }
+      );
+    }
 
     const newRecipe = {
       slug: finalSlug,
       title,
       category: String(body.category || 'Platos Fuertes'),
       description: String(body.description || '').trim(),
+      imageUrl: `/images/recetas/${finalSlug}.webp`,
+      origin: origin || 'Receta de casa',
       prepTimeMinutes: Number(body.prepTimeMinutes ?? 15),
       cookTimeMinutes: Number(body.cookTimeMinutes ?? 20),
       servings: Math.max(1, Number(body.servings ?? 4)),

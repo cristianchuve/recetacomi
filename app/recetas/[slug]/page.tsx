@@ -33,7 +33,7 @@ export default function RecipeDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-stone-50 text-stone-500">
+        <div className="min-h-screen flex items-center justify-center bg-[#F7F3EC] text-[#6B655E]">
           Cargando receta...
         </div>
       }

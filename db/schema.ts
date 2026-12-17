@@ -18,5 +18,7 @@ export const recipes = mysqlTable('recipes', {
   difficulty: varchar('difficulty', { length: 50 }).notNull(),
   ingredients: json('ingredients').$type<IngredientItem[]>().notNull(),
   steps: json('steps').$type<string[]>().notNull(),
+  imageUrl: varchar('image_url', { length: 500 }),
+  origin: varchar('origin', { length: 100 }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });

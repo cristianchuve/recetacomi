@@ -17,6 +17,8 @@ export interface CreatedRecipePayload {
   cookTimeMinutes: number;
   servings: number;
   description: string;
+  imageUrl?: string | null;
+  origin?: string | null;
   ingredients: IngredientItem[];
   steps: string[];
 }
@@ -37,6 +39,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
   const [cookTime, setCookTime] = useState('25');
   const [servings, setServings] = useState('4');
   const [description, setDescription] = useState('');
+  const [origin, setOrigin] = useState('');
   const [rawIngredients, setRawIngredients] = useState('');
   const [rawSteps, setRawSteps] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -91,6 +94,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
       cookTimeMinutes: Number(cookTime) || 20,
       servings: Math.max(1, Number(servings) || 2),
       description: description.trim() || 'Receta casera creada desde el recetario interactivo.',
+      origin: origin.trim() || undefined,
       ingredients: parsedIngredients,
       steps: parsedSteps,
     };
@@ -114,6 +118,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
       onAddRecipe?.(data);
       setTitle('');
       setDescription('');
+      setOrigin('');
       setRawIngredients('');
       setRawSteps('');
       setErrors({});
@@ -130,7 +135,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
     <div className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-white rounded-3xl max-w-xl w-full p-6 md:p-8 shadow-2xl border border-stone-200 my-8">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-stone-900">Nueva Receta</h2>
+          <h2 className="font-display text-2xl font-bold text-[#183A2F]">Nueva receta</h2>
           <button
             type="button"
             onClick={onClose}
@@ -154,7 +159,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
                 if (errors.title) setErrors({ ...errors, title: undefined });
               }}
               placeholder="Ej. Silpancho Cochabambino"
-              className="w-full rounded-xl border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full rounded-xl border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E05A2B]"
             />
             {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
           </div>
@@ -216,7 +221,22 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Una frase atractiva sobre el plato..."
-              className="w-full rounded-xl border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full rounded-xl border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#E05A2B]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="recipe-origin" className="block text-sm font-semibold text-stone-700 mb-1">
+              Origen del plato <span className="font-normal text-stone-400">(opcional)</span>
+            </label>
+            <input
+              id="recipe-origin"
+              type="text"
+              value={origin}
+              onChange={(e) => setOrigin(e.target.value)}
+              maxLength={100}
+              placeholder="Ej. Santa Cruz, La Paz o Receta de casa"
+              className="w-full rounded-xl border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#E05A2B]"
             />
           </div>
 
@@ -233,7 +253,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
                 if (errors.ingredients) setErrors({ ...errors, ingredients: undefined });
               }}
               placeholder={'500 g carne molida\n2 tazas arroz cocido\n4 unidades huevos'}
-              className="w-full rounded-xl border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full rounded-xl border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#E05A2B]"
             />
             {errors.ingredients && (
               <p className="text-xs text-red-600 mt-1">{errors.ingredients}</p>
@@ -253,7 +273,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
                 if (errors.steps) setErrors({ ...errors, steps: undefined });
               }}
               placeholder={'Sazona la carne y aplánala bien fina.\nFríe en sartén caliente hasta dorar.'}
-              className="w-full rounded-xl border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full rounded-xl border border-stone-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#E05A2B]"
             />
             {errors.steps && <p className="text-xs text-red-600 mt-1">{errors.steps}</p>}
           </div>
@@ -276,7 +296,7 @@ export default function NewRecipeModal({ isOpen, onClose, onAddRecipe }: Props) 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-orange-600 hover:bg-orange-500 text-white shadow-md cursor-pointer disabled:opacity-60"
+              className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#E05A2B] hover:bg-[#C84A21] text-white shadow-md cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? 'Guardando...' : 'Guardar Receta'}
             </button>

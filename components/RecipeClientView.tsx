@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import CookTimer from './CookTimer';
+import RecipeImage from './RecipeImage';
 import type { IngredientItem } from '@/db/schema';
 
 export interface RecipeRecord {
@@ -17,30 +18,27 @@ export interface RecipeRecord {
   difficulty: string;
   ingredients: IngredientItem[];
   steps: string[];
+  imageUrl?: string | null;
+  origin?: string | null;
   createdAt?: Date | string | null;
-  gradient?: string | null;
   emoji?: string | null;
   tips?: string | null;
 }
 
-const categoryDefaults: Record<string, { gradient: string; emoji: string; tips: string }> = {
+const categoryDefaults: Record<string, { emoji: string; tips: string }> = {
   'Platos Fuertes': {
-    gradient: 'from-orange-600 via-amber-500 to-yellow-500',
     emoji: '🍲',
     tips: 'Prueba el punto de sal y cocción antes de servir y deja reposar unos minutos.',
   },
   Postres: {
-    gradient: 'from-amber-500 via-orange-500 to-rose-500',
     emoji: '🍰',
     tips: 'Respeta los tiempos de reposo y horneado para lograr la textura ideal.',
   },
   Desayunos: {
-    gradient: 'from-pink-500 via-rose-500 to-amber-400',
     emoji: '🥞',
     tips: 'Ten todos los ingredientes listos antes de encender el fuego para una cocción pareja.',
   },
   Bebidas: {
-    gradient: 'from-emerald-500 via-teal-500 to-cyan-500',
     emoji: '🥤',
     tips: 'Sirve bien frío o agrega el hielo justo al final para mantener su sabor.',
   },
@@ -57,26 +55,28 @@ export default function RecipeClientView({ recipe }: { recipe: RecipeRecord }) {
     recipe.steps.length > 0
       ? Math.round((completedSteps.length / recipe.steps.length) * 100)
       : 0;
-
   const fallbackStyle = categoryDefaults[recipe.category] ?? {
-    gradient: 'from-orange-600 via-amber-500 to-yellow-500',
     emoji: '🍽️',
     tips: 'Ajusta las porciones según tus invitados y disfruta la preparación.',
   };
-
-  const gradient = recipe.gradient || fallbackStyle.gradient;
   const emoji = recipe.emoji || fallbackStyle.emoji;
   const tips = recipe.tips || fallbackStyle.tips;
+  const imageSrc = recipe.imageUrl?.trim() || `/images/recetas/${recipe.slug}.webp`;
+  const totalTime = recipe.prepTimeMinutes + recipe.cookTimeMinutes;
 
-  const toggleIngredient = (idx: number) => {
-    setCheckedIngredients((prev) =>
-      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+  const toggleIngredient = (index: number) => {
+    setCheckedIngredients((previous) =>
+      previous.includes(index)
+        ? previous.filter((itemIndex) => itemIndex !== index)
+        : [...previous, index]
     );
   };
 
-  const toggleStep = (idx: number) => {
-    setCompletedSteps((prev) =>
-      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+  const toggleStep = (index: number) => {
+    setCompletedSteps((previous) =>
+      previous.includes(index)
+        ? previous.filter((stepIndex) => stepIndex !== index)
+        : [...previous, index]
     );
   };
 
@@ -89,83 +89,105 @@ export default function RecipeClientView({ recipe }: { recipe: RecipeRecord }) {
   };
 
   return (
-    <main className="min-h-screen bg-stone-50 text-stone-900 pb-16">
-      {/* Banner superior */}
-      <div className={`bg-linear-to-r ${gradient} text-white py-12 px-6`}>
-        <div className="max-w-5xl mx-auto">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold bg-black/20 hover:bg-black/30 px-4 py-2 rounded-full transition mb-6"
-          >
-            ← Volver a recetas
-          </Link>
-
-          <div className="flex items-center gap-4">
-            <span className="text-5xl md:text-6xl">{emoji}</span>
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full">
-                {recipe.category} • {recipe.difficulty}
+    <main className="min-h-screen bg-[#F7F3EC] pb-16 text-[#21221E]">
+      <section className="bg-[#183A2F] text-[#F7F3EC]">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-8 md:grid-cols-2 md:px-8 md:pb-20 md:pt-10">
+          <div>
+            <Link
+              href="/"
+              className="mb-9 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10"
+            >
+              ← Volver a recetas
+            </Link>
+            <div className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-[0.16em]">
+              <span className="rounded-full bg-white/10 px-3 py-1.5">{recipe.category}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1.5">
+                {recipe.origin?.trim() || 'Receta de casa'}
               </span>
-              <h1 className="text-3xl md:text-5xl font-extrabold mt-2">{recipe.title}</h1>
+            </div>
+            <h1 className="mt-5 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              {recipe.title}
+            </h1>
+            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/80">
+              <span>◷ {totalTime} min</span>
+              <span>{recipe.difficulty}</span>
+              <span>{servings} porciones</span>
             </div>
           </div>
 
-          <p className="mt-4 text-white/90 max-w-2xl text-base md:text-lg">
+          <RecipeImage
+            src={imageSrc}
+            alt={recipe.title}
+            emoji={emoji}
+            className="h-85 w-full rounded-t-[180px] rounded-b-3xl sm:h-105 md:h-120"
+            sizes="(min-width: 768px) 44vw, 100vw"
+            priority
+          />
+        </div>
+      </section>
+
+      <div className="relative z-10 mx-auto -mt-9 max-w-6xl px-5 md:px-8">
+        <div className="rounded-3xl border border-[#E7E1D8] bg-white p-6 shadow-lg shadow-[#183A2F]/5 md:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E05A2B]">
+            Detrás del plato
+          </p>
+          <p className="mt-3 max-w-4xl font-display text-xl leading-relaxed text-[#183A2F] md:text-2xl">
             {recipe.description}
           </p>
         </div>
       </div>
 
-      {/* Contenido principal */}
-      <div className="max-w-5xl mx-auto px-6 -mt-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Columna izquierda: Ingredientes + Temporizador */}
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-5 pt-9 md:px-8 lg:grid-cols-3 lg:gap-8">
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl p-6 shadow-md border border-stone-200">
-            <div className="flex items-center justify-between pb-4 border-b border-stone-100">
-              <h2 className="text-xl font-bold">Ingredientes</h2>
-
-              {/* Selector dinámico de porciones */}
-              <div className="flex items-center gap-2 bg-stone-100 rounded-xl p-1">
+          <div className="rounded-3xl border border-[#E7E1D8] bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFEAE2] pb-4">
+              <h2 className="font-display text-2xl font-bold text-[#183A2F]">Ingredientes</h2>
+              <div className="flex shrink-0 items-center gap-2 rounded-full bg-[#F7F3EC] p-1">
                 <button
                   type="button"
-                  onClick={() => setServings((s) => Math.max(1, s - 1))}
-                  className="w-7 h-7 rounded-lg bg-white font-bold shadow-sm hover:bg-orange-50 cursor-pointer"
+                  aria-label="Reducir porciones"
+                  onClick={() => setServings((current) => Math.max(1, current - 1))}
+                  className="h-8 w-8 rounded-full bg-white font-bold text-[#183A2F] shadow-sm transition hover:text-[#E05A2B]"
                 >
-                  -
+                  −
                 </button>
-                <span className="text-xs font-bold px-2">{servings} porc.</span>
+                <span className="whitespace-nowrap px-1 text-xs font-bold">
+                  {servings} porc.
+                </span>
                 <button
                   type="button"
-                  onClick={() => setServings((s) => s + 1)}
-                  className="w-7 h-7 rounded-lg bg-white font-bold shadow-sm hover:bg-orange-50 cursor-pointer"
+                  aria-label="Aumentar porciones"
+                  onClick={() => setServings((current) => current + 1)}
+                  className="h-8 w-8 rounded-full bg-white font-bold text-[#183A2F] shadow-sm transition hover:text-[#E05A2B]"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            <ul className="mt-4 space-y-3">
-              {recipe.ingredients.map((item, idx) => {
-                const checked = checkedIngredients.includes(idx);
+            <ul className="mt-4 space-y-2">
+              {recipe.ingredients.map((item, index) => {
+                const checked = checkedIngredients.includes(index);
                 return (
                   <li
-                    key={idx}
-                    onClick={() => toggleIngredient(idx)}
-                    className={`flex items-start gap-3 p-2 rounded-xl cursor-pointer transition ${
+                    key={`${item.name}-${index}`}
+                    onClick={() => toggleIngredient(index)}
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl p-2 transition ${
                       checked
-                        ? 'bg-stone-50 text-stone-400 line-through'
-                        : 'hover:bg-orange-50/60'
+                        ? 'bg-[#F7F3EC] text-[#8A837B] line-through'
+                        : 'hover:bg-[#F7F3EC]'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() => {}}
-                      className="mt-1 accent-orange-600 w-4 h-4 cursor-pointer"
+                      onChange={() => toggleIngredient(index)}
+                      onClick={(event) => event.stopPropagation()}
+                      className="mt-1 h-4 w-4 cursor-pointer accent-[#E05A2B]"
                     />
-                    <span className="text-sm">
+                    <span className="text-sm leading-relaxed">
                       {item.amount !== null && (
-                        <strong className="text-orange-600 font-bold">
+                        <strong className="font-bold text-[#E05A2B]">
                           {formatAmount(item.amount)} {item.unit}{' '}
                         </strong>
                       )}
@@ -180,49 +202,45 @@ export default function RecipeClientView({ recipe }: { recipe: RecipeRecord }) {
           <CookTimer defaultMinutes={recipe.cookTimeMinutes || 10} />
         </div>
 
-        {/* Columna derecha: Pasos interactivos */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-stone-200">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold">Preparación paso a paso</h2>
-              <span className="text-xs font-bold text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
+        <div className="lg:col-span-2">
+          <div className="rounded-3xl border border-[#E7E1D8] bg-white p-6 shadow-sm md:p-8">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-2xl font-bold text-[#183A2F] md:text-3xl">
+                Preparación
+              </h2>
+              <span className="rounded-full bg-[#F9E4D9] px-3 py-1.5 text-xs font-bold text-[#A53F20]">
                 {progress}% completado
               </span>
             </div>
 
-            {/* Barra de progreso */}
-            <div className="w-full h-2 bg-stone-100 rounded-full overflow-hidden mb-6">
+            <div className="mb-7 h-1.5 w-full overflow-hidden rounded-full bg-[#F0EDE8]">
               <div
-                className="h-full bg-orange-600 transition-all duration-300"
+                className="h-full bg-[#E05A2B] transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
             <ol className="space-y-4">
-              {recipe.steps.map((step, idx) => {
-                const done = completedSteps.includes(idx);
+              {recipe.steps.map((step, index) => {
+                const done = completedSteps.includes(index);
                 return (
                   <li
-                    key={idx}
-                    onClick={() => toggleStep(idx)}
-                    className={`p-4 rounded-2xl border transition cursor-pointer flex gap-4 ${
+                    key={`${index}-${step}`}
+                    onClick={() => toggleStep(index)}
+                    className={`flex cursor-pointer gap-4 rounded-2xl border p-4 transition ${
                       done
-                        ? 'bg-emerald-50/60 border-emerald-200 text-stone-500'
-                        : 'bg-stone-50/50 border-stone-200 hover:border-orange-300'
+                        ? 'border-[#DDE8DE] bg-[#F3F7F2] text-[#6B655E]'
+                        : 'border-[#E7E1D8] bg-[#FCFAF7] hover:border-[#E05A2B]/50'
                     }`}
                   >
                     <span
-                      className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${
-                        done ? 'bg-emerald-500 text-white' : 'bg-orange-600 text-white'
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
+                        done ? 'bg-[#183A2F]' : 'bg-[#E05A2B]'
                       }`}
                     >
-                      {done ? '✓' : idx + 1}
+                      {done ? '✓' : index + 1}
                     </span>
-                    <p
-                      className={`text-sm md:text-base leading-relaxed ${
-                        done ? 'line-through' : ''
-                      }`}
-                    >
+                    <p className={`pt-1 text-sm leading-relaxed md:text-base ${done ? 'line-through' : ''}`}>
                       {step}
                     </p>
                   </li>
@@ -230,17 +248,17 @@ export default function RecipeClientView({ recipe }: { recipe: RecipeRecord }) {
               })}
             </ol>
 
-            {/* Consejo del chef */}
-            <div className="mt-8 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3">
-              <span className="text-2xl">💡</span>
-              <div>
-                <h3 className="text-sm font-bold text-amber-900">Consejo del Chef</h3>
-                <p className="text-sm text-amber-800 mt-0.5">{tips}</p>
+            {tips && (
+              <div className="mt-8 rounded-2xl border border-[#E9DAB9] bg-[#F7F0E2] p-5">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#8C6229]">
+                  Consejo del chef
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#514A42]">{tips}</p>
               </div>
-            </div>
+            )}
           </div>
         </div>
-      </div>
+      </section>
     </main>
   );
 }

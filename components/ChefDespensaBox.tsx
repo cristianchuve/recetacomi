@@ -82,17 +82,20 @@ export default function ChefDespensaBox() {
   return (
     <section
       aria-labelledby="chef-despensa-title"
-      className="max-w-6xl mx-auto px-6 pt-8"
+      className="mx-auto max-w-7xl px-0"
     >
-      <div className="rounded-3xl border border-orange-200 bg-white p-6 shadow-sm md:p-8">
+      <div className="rounded-3xl border border-[#E7E1D8] bg-white p-6 shadow-sm md:p-9">
         <div className="mb-5">
-          <p className="text-sm font-bold uppercase tracking-widest text-orange-600">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E05A2B]">
             Agente Chef de Despensa
           </p>
-          <h2 id="chef-despensa-title" className="mt-1 text-2xl font-bold text-stone-900">
+          <h2
+            id="chef-despensa-title"
+            className="mt-2 font-display text-3xl font-bold text-[#183A2F]"
+          >
             ¿Qué puedo cocinar con lo que tengo?
           </h2>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6B655E]">
             Cuéntame qué ingredientes tienes y buscaré recetas, lo que te falta y posibles reemplazos.
           </p>
         </div>
@@ -109,13 +112,13 @@ export default function ChefDespensaBox() {
             rows={3}
             maxLength={1000}
             disabled={isLoading}
-            className="w-full resize-y rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-stone-900 placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-4 focus:ring-orange-100 disabled:opacity-60"
+            className="w-full resize-y rounded-2xl border border-[#E7E1D8] bg-[#F7F3EC] px-4 py-3 text-[#21221E] placeholder:text-[#8A837B] focus:border-[#E05A2B] focus:outline-none focus:ring-4 focus:ring-[#E05A2B]/10 disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={isLoading || !ingredients.trim()}
             aria-busy={isLoading}
-            className="rounded-2xl bg-orange-600 px-5 py-3 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full bg-[#E05A2B] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#C84A21] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? 'Consultando recetas…' : 'Consultar al chef'}
           </button>
@@ -123,10 +126,10 @@ export default function ChefDespensaBox() {
 
         <div aria-live="polite" className="mt-5">
           {isLoading && (
-            <p className="flex items-center gap-2 text-sm font-medium text-orange-700">
+            <p className="flex items-center gap-2 text-sm font-medium text-[#C84A21]">
               <span
                 aria-hidden="true"
-                className="h-4 w-4 animate-spin rounded-full border-2 border-orange-200 border-t-orange-600"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-[#E7E1D8] border-t-[#E05A2B]"
               />
               Revisando el catálogo de recetas…
             </p>
@@ -134,7 +137,7 @@ export default function ChefDespensaBox() {
           {error && <p className="text-sm font-medium text-red-700">{error}</p>}
           {recommendation && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-orange-100 bg-orange-50/70 px-5 py-4 text-stone-800">
+              <div className="rounded-2xl border border-[#E7E1D8] bg-[#F7F3EC] px-5 py-4 text-[#21221E]">
                 <p className="font-medium leading-relaxed">{recommendation.saludoChef}</p>
               </div>
 
@@ -143,37 +146,37 @@ export default function ChefDespensaBox() {
                   {recommendation.recomendaciones.map((receta) => (
                     <article
                       key={receta.id}
-                      className="flex h-full flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-[0_8px_24px_rgba(120,113,108,0.08)]"
+                      className="flex h-full flex-col rounded-2xl border border-[#E7E1D8] bg-white p-5 shadow-sm"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#E05A2B]">
                             {receta.categoria}
                           </p>
-                          <h3 className="mt-1 text-xl font-bold text-stone-900">
+                          <h3 className="mt-1 font-display text-xl font-bold text-[#183A2F]">
                             {receta.titulo}
                           </h3>
                         </div>
-                        <span className="shrink-0 rounded-full bg-orange-100 px-3 py-1 text-sm font-bold text-orange-800">
+                        <span className="shrink-0 rounded-full bg-[#E8F0EB] px-3 py-1 text-sm font-bold text-[#183A2F]">
                           {receta.porcentajeCoincidencia}% coincide
                         </span>
                       </div>
 
-                      <p className="mt-3 text-sm font-medium text-stone-500">
+                      <p className="mt-3 text-sm font-medium text-[#6B655E]">
                         Tiempo total: {receta.tiempoMinutos} min
                       </p>
 
                       <div className="mt-4 space-y-3">
                         {receta.ingredientesQueTienes.length > 0 && (
                           <div>
-                            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">
+                            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B655E]">
                               Ya tienes
                             </p>
                             <div className="flex flex-wrap gap-2">
                               {receta.ingredientesQueTienes.map((ingrediente) => (
                                 <span
                                   key={ingrediente}
-                                  className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800"
+                                  className="rounded-full bg-[#E8F0EB] px-3 py-1 text-xs font-semibold text-[#183A2F]"
                                 >
                                   {ingrediente}
                                 </span>
@@ -184,14 +187,14 @@ export default function ChefDespensaBox() {
 
                         {receta.ingredientesQueFaltan.length > 0 && (
                           <div>
-                            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">
+                            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B655E]">
                               Te falta
                             </p>
                             <div className="flex flex-wrap gap-2">
                               {receta.ingredientesQueFaltan.map((ingrediente) => (
                                 <span
                                   key={ingrediente}
-                                  className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-800"
+                                  className="rounded-full bg-[#F7F0E2] px-3 py-1 text-xs font-semibold text-[#8C6229]"
                                 >
                                   {ingrediente}
                                 </span>
@@ -202,11 +205,11 @@ export default function ChefDespensaBox() {
                       </div>
 
                       {receta.reemplazosSugeridos && (
-                        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-                          <p className="text-xs font-bold uppercase tracking-wide text-amber-800">
+                        <div className="mt-4 rounded-xl border border-[#E9DAB9] bg-[#F7F0E2] px-4 py-3">
+                          <p className="text-xs font-bold uppercase tracking-wide text-[#8C6229]">
                             Reemplazos sugeridos
                           </p>
-                          <p className="mt-1 text-sm leading-relaxed text-stone-700">
+                          <p className="mt-1 text-sm leading-relaxed text-[#514A42]">
                             {receta.reemplazosSugeridos}
                           </p>
                         </div>
@@ -214,7 +217,7 @@ export default function ChefDespensaBox() {
 
                       <Link
                         href={`/recetas/${receta.id}`}
-                        className="mt-5 inline-flex w-fit items-center justify-center rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700"
+                        className="mt-5 inline-flex w-fit items-center justify-center rounded-full bg-[#183A2F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E05A2B]"
                       >
                         Ver receta
                       </Link>
@@ -222,17 +225,17 @@ export default function ChefDespensaBox() {
                   ))}
                 </div>
               ) : (
-                <p className="rounded-2xl border border-stone-200 bg-stone-50 p-5 text-sm text-stone-700">
+                <p className="rounded-2xl border border-[#E7E1D8] bg-[#F7F3EC] p-5 text-sm text-[#514A42]">
                   No encontré una coincidencia suficientemente clara en el catálogo.
                 </p>
               )}
 
               {recommendation.tipExtra && (
-                <div className="rounded-2xl border border-stone-200 bg-stone-50 px-5 py-4">
-                  <p className="text-xs font-bold uppercase tracking-wide text-stone-500">
+                <div className="rounded-2xl border border-[#E7E1D8] bg-[#F7F3EC] px-5 py-4">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#6B655E]">
                     Tip del chef
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-stone-700">
+                  <p className="mt-1 text-sm leading-relaxed text-[#514A42]">
                     {recommendation.tipExtra}
                   </p>
                 </div>
